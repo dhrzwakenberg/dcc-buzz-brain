@@ -108,6 +108,18 @@ buzz-assistant { display: block; width: min(76%, 260px); --buzz-focus: #8be3c6; 
 .turn { width: fit-content; max-width: 92%; padding: 8px 11px; margin: 0 0 12px; background: var(--soft); border-left: 2px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
 .turn.user { margin-left: auto; background: var(--accent-soft); border-color: #009c82; }
 .turn strong { display: block; font: 700 10px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.turn.pending { color: var(--muted); }
+.pending-dots { display: inline-flex; gap: 4px; margin-inline-start: 7px; vertical-align: middle; }
+.pending-dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .conversation-grid:has(#quiet[aria-pressed="false"]) .pending-dots span { animation: pending-dot 1.2s ease-in-out infinite; }
+  .pending-dots span:nth-child(2) { animation-delay: 140ms; }
+  .pending-dots span:nth-child(3) { animation-delay: 280ms; }
+}
+@keyframes pending-dot {
+  0%, 60%, 100% { opacity: .4; }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
 #chat { border-top: 1px solid var(--line); padding: 12px 16px; display: grid; gap: 8px; }
 #question { width: 100%; }
 .composer-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }

@@ -88,6 +88,13 @@ try {
     document.querySelector('#question').value = ${JSON.stringify(message)};
     document.querySelector('#chat').requestSubmit();
   })()`);
+  const rotorsSpinning = `(() => {
+    const blades = [...document.querySelector('#buzz').shadowRoot.querySelectorAll('.blades')];
+    return blades.length === 4 && blades.every(blade => {
+      const style = getComputedStyle(blade);
+      return style.animationName === 'spin' && style.animationPlayState === 'running';
+    });
+  })()`;
   async function check(label, action) {
     await action();
     passed++;
@@ -97,6 +104,7 @@ try {
   await call('Log.enable');
   await call('Page.enable');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await call('Page.navigate', { url });
   await waitUI(`customElements.get('buzz-assistant') && document.querySelector('#provider-status').hasAttribute('data-available')`,
     'Lab failed to initialize.');
@@ -117,12 +125,16 @@ try {
     }
   });
   await check('thinking, emotional speech and autonomous behavior restore', async () => {
+    await waitUI(rotorsSpinning, 'Rotors did not spin at rest.');
     await evaluate(`window.buzzEvents = []; for (const name of ['buzz-speechstart','buzz-speechend','buzz-moodchange']) {
       document.querySelector('#buzz').addEventListener(name, event => window.buzzEvents.push([name, event.detail]));
     }`);
     await send('Wie ben jij?');
-    await waitUI(`document.querySelector('#buzz').state === 'thinking'`, 'Buzz did not think.');
+    await waitUI(`document.querySelector('#buzz').state === 'thinking' && ${rotorsSpinning}
+      && getComputedStyle(document.querySelector('.pending-dots span')).animationName === 'pending-dot'`,
+    'Thinking did not keep the rotors and wait indicator animated.');
     await waitUI(`document.querySelectorAll('.turn.buzz').length === 1
+      && !document.querySelector('.turn.pending') && ${rotorsSpinning}
       && window.buzzEvents.some(event => event[0] === 'buzz-speechstart')`, 'Buzz did not speak.');
     assert(await evaluate(`document.querySelector('.turn.buzz').textContent.includes('Ik ben Buzz')`));
     assert(await evaluate(`document.querySelector('#buzz').mood === 'friendly'`));
@@ -137,12 +149,16 @@ try {
   });
   await check('cancellation and overlapping requests', async () => {
     await send('Oude aanvraag');
+    assert.equal(await evaluate(`document.querySelectorAll('.turn.pending').length`), 1);
     await click('#stop');
+    assert.equal(await evaluate(`document.querySelectorAll('.turn.pending').length`), 0);
     await delay(850);
     assert.equal(await evaluate(`document.querySelectorAll('.turn.buzz').length`), 2);
     await send('Te vervangen aanvraag');
     await send('Wat betekenen vx en vy?');
-    await waitUI(`document.querySelectorAll('.turn.buzz').length === 3`, 'Newest response did not arrive.');
+    assert.equal(await evaluate(`document.querySelectorAll('.turn.pending').length`), 1);
+    await waitUI(`document.querySelectorAll('.turn.buzz').length === 3 && !document.querySelector('.turn.pending')`,
+      'Newest response did not arrive or left a pending turn.');
     assert(await evaluate(`document.querySelector('.turn.buzz:last-child').textContent.includes('snelheid langs x')`));
     await evaluate(`document.querySelector('#buzz').dismissSpeech()`);
   });
@@ -150,12 +166,20 @@ try {
     await click('#quiet');
     assert(await evaluate(`document.querySelector('#buzz').state === 'quiet'`));
     await send('Wie ben jij?');
+    assert(await evaluate(`!${rotorsSpinning}
+      && getComputedStyle(document.querySelector('.pending-dots span')).animationName === 'none'`));
     await waitUI(`document.querySelectorAll('.turn.buzz').length === 4`, 'Quiet response did not arrive.');
     assert(await evaluate(`document.querySelector('#buzz').state === 'quiet'`));
     await click('[data-panel=inspector]');
     assert(await evaluate(`document.querySelector('#parsed-output').textContent.includes('"typing": false')`));
     await click('[data-panel=conversation]');
     await click('#quiet');
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await waitUI(`matchMedia('(prefers-reduced-motion: reduce)').matches && !${rotorsSpinning}`, 'Reduced motion did not stop the rotors.');
+    await send('Test voor minder beweging');
+    assert(await evaluate(`getComputedStyle(document.querySelector('.pending-dots span')).animationName === 'none'`));
+    await click('#stop');
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     const theme = await evaluate(`document.documentElement.dataset.theme`);
     await click('#theme');
     assert.notEqual(await evaluate(`document.documentElement.dataset.theme`), theme);

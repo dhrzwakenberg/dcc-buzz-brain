@@ -159,6 +159,17 @@ function appendTurn(role, message) {
   row.append(element('strong', role === 'user' ? 'Jij' : 'Buzz'), document.createTextNode(message));
   $('history').append(row);
   $('history').scrollTop = $('history').scrollHeight;
+  return row;
+}
+
+function showPendingResponse() {
+  const row = appendTurn('pending', 'Denkt na');
+  const dots = element('span', '', 'pending-dots');
+  dots.append(document.createElement('span'), document.createElement('span'), document.createElement('span'));
+  row.append(dots);
+  // The composer's status already announces the wait.
+  row.setAttribute('aria-hidden', 'true');
+  return row;
 }
 
 function inspect(result, decision) {
@@ -191,6 +202,7 @@ function stopChat(status = 'Gestopt') {
   bridge.stop();
   $('stop').hidden = true;
   if (!previous) return;
+  previous.pending.remove();
   previous.abort.abort();
   if (previous.sid) {
     void api(`/api/sessions/${previous.sid}/cancel`, { id: previous.id }).catch(error => log('Provider', error.message));
@@ -216,13 +228,13 @@ async function sendChat(message) {
     return;
   }
   stopChat('Vervangen door nieuw bericht');
-  const turn = { id: requestId(), abort: new AbortController(), sid: null };
+  $('question').value = '';
+  appendTurn('user', message);
+  const turn = { id: requestId(), abort: new AbortController(), sid: null, pending: showPendingResponse() };
   active = turn;
   const ticket = bridge.begin(turn.id);
   $('stop').hidden = false;
   $('chat-status').textContent = 'Buzz denkt na…';
-  $('question').value = '';
-  appendTurn('user', message);
   log('Provider', `${request.settings.provider} · ${request.settings.model}`);
   log('Context', request.context.lesson || 'Geen actieve les');
 
@@ -249,6 +261,7 @@ async function sendChat(message) {
   } finally {
     if (active === turn) {
       active = null;
+      turn.pending.remove();
       $('stop').hidden = true;
     }
   }

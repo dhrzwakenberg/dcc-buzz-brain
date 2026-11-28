@@ -57,14 +57,14 @@ export class CharacterBridge {
   }
 
   updateAutonomy() {
-    this.buzz.pauseAutonomy(Boolean(this.current) || this.quiet || !this.visible || document.hidden);
+    // The character already suspends idle scenes while thinking or speaking.
+    this.buzz.pauseAutonomy(this.quiet || !this.visible || document.hidden);
   }
 
   begin(id) {
     this.stop();
     const ticket = { id, motion: new AbortController(), speaking: false, onEnd: null };
     this.current = ticket;
-    this.updateAutonomy();
     if (!this.quiet && this.visible && !document.hidden) {
       this.buzz.wakeUp();
       this.buzz.setState('thinking');
