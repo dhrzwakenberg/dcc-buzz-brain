@@ -1,0 +1,12 @@
+{
+  "version": "10a644272eb9bceeebcfdf3a36752d83e71cd604",
+  "sources": [
+    {"id":"course-objective","lesson":"course","path":"docs/00 Course Design/README.md","heading":"1. Doel van de cursus","sha256":"8699e5df5e51ce0f8a5fab9245e4179aee41d4890094a75ebd6b8b0bed515cc1"},
+    {"id":"python-sequence","lesson":"03","path":"docs/00 Course Design/README.md","heading":"6. Python-leerlijn","sha256":"8311dbbfced69f03b2207fdcb26f7d9480e434f1098fb7cc5f7141e2604e1bfd"},
+    {"id":"build-objectives","lesson":"01","path":"docs/01 Build and Connect/README.md","heading":"1. Doel van deze les","sha256":"a35ebaead7e210de773ae50ededc3f4d4a700e8dc5143eab3c7529b66bf50cff"},
+    {"id":"python-flight","lesson":"03","path":"docs/03 Python Flight/README.md","heading":"03 — Your First Python Flight","sha256":"e4256fb22a1e8e7ea80231477a8c69049e0093f09a491ceb673eac56bb692d15"},
+    {"id":"sensor-intro","lesson":"04","path":"docs/04 Sensors/README.md","heading":"04 — See Without a Camera","sha256":"1c91a4cbc8ee8ecc8299e24a7cdbd477ce5fe1bfaae233e95326478be84086da"},
+    {"id":"avoidance-intro","lesson":"05","path":"docs/05 Dont Crash/README.md","heading":"05 — Don't Crash","sha256":"821ec33edc07794c6a7447eefd3d6417abfa8fac2d46ce742661d524e006494f"},
+    {"id":"mapping-intro","lesson":"07","path":"docs/07 Explore the Unknown/README.md","heading":"07 — Explore the Unknown","sha256":"6b5c16cec7cbf30719673c9d699d8f803d5a3f4846b6ea41479fb7438e1a6c84"}
+  ]
+}

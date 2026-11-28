@@ -1,0 +1,3 @@
+[submodule "dependencies/dcc-buzz"]
+	path = dependencies/dcc-buzz
+	url = https://github.com/dhrzwakenberg/dcc-buzz.git

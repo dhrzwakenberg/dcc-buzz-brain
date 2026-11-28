@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lokaal ontwikkellab voor Buzz, de Drone Coding Challenge-assistent.">
+  <title>Buzz Brain Lab</title>
+  <link rel="stylesheet" href="/lab/styles.css">
+  <script type="module" src="/lab/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>Buzz Brain Lab<small>DRONE CODING CHALLENGE</small></span></a>
+    <div class="top-actions">
+      <span id="provider-status" class="status" role="status"><i></i> Ollama controleren</span>
+      <button class="outline" id="theme" type="button" aria-pressed="false">Donker thema</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav aria-label="Labs">
+      <button data-panel="conversation" aria-current="page"><span aria-hidden="true">◉</span> Gesprek</button>
+      <button data-panel="model"><span aria-hidden="true">▥</span> Model</button>
+      <button data-panel="personality"><span aria-hidden="true">✳</span> Persoonlijkheid</button>
+      <button data-panel="context"><span aria-hidden="true">⌘</span> Lescontext</button>
+      <button data-panel="knowledge"><span aria-hidden="true">▤</span> Cursuskennis</button>
+      <button data-panel="memory"><span aria-hidden="true">◫</span> Geheugen</button>
+      <hr>
+      <button data-panel="inspector"><span aria-hidden="true">◎</span> Response Inspector</button>
+      <button data-panel="benchmark"><span aria-hidden="true">▱</span> Benchmark</button>
+      <button data-panel="events"><span aria-hidden="true">›_</span> Gebeurtenissen</button>
+      <div class="rail-footer"><i></i> Lokale werkruimte</div>
+    </nav>
+
+    <main>
+      <section id="panel-conversation" class="panel">
+        <div class="heading">
+          <div><p class="kicker">CONVERSATION LAB</p><h1>Praat met Buzz</h1><p>Probeer zijn persoonlijkheid en test hoe hij een cursist helpt.</p></div>
+          <button class="outline" id="new-session" type="button">Nieuw gesprek</button>
+        </div>
+
+        <div class="conversation-grid">
+          <section class="card character-card" aria-label="Buzz karakter">
+            <div class="card-bar"><span>BUZZ / LIVE</span><button id="quiet" class="text-button" type="button" aria-pressed="false">Stille modus</button></div>
+            <div id="stage" class="stage">
+              <div class="stage-rings" aria-hidden="true"></div>
+              <buzz-assistant id="buzz"></buzz-assistant>
+            </div>
+            <div class="card-bar stage-status"><span class="status"><i></i><span id="character-state">In rust</span></span><span id="character-emotion">Vriendelijk</span></div>
+          </section>
+
+          <section class="card conversation-card" aria-label="Gesprek">
+            <div class="card-bar">
+              <label class="inline">Modus <select id="quick-mode" aria-label="Gespreksmodus">
+                <option value="casual">Vrij gesprek</option><option value="educational">Uitleg</option><option value="coaching">Begeleiding</option><option value="debugging">Debuggen</option><option value="reflection">Reflectie</option>
+              </select></label>
+              <span id="active-model" class="mono">buzz-mock</span>
+            </div>
+            <div id="history" class="history" role="log" aria-label="Berichten">
+              <div id="welcome" class="welcome">
+                <h2>Waar wil je beginnen?</h2>
+                <p>Stel een vraag aan Buzz of kies een voorbeeld.</p>
+                <div class="examples" id="quick-examples">
+                  <button type="button" data-prompt="Wie ben jij?">Wie ben jij?</button>
+                  <button type="button" data-prompt="Wat betekenen vx en vy?">Wat betekenen vx en vy?</button>
+                  <button type="button" data-prompt="Vertel eens een dronegrap.">Vertel een dronegrap</button>
+                </div>
+              </div>
+            </div>
+            <form id="chat">
+              <label class="sr-only" for="question">Jouw bericht</label>
+              <textarea id="question" maxlength="1300" rows="2" placeholder="Stel Buzz een vraag…" required></textarea>
+              <div class="composer-actions"><span id="chat-status" role="status">Gereed</span><button class="outline" id="stop" type="button" hidden>Stop</button><button class="primary" type="submit">Stuur <span aria-hidden="true">↗</span></button></div>
+            </form>
+          </section>
+        </div>
+
+        <div class="summary-row">
+          <button data-open="context"><span>Lescontext</span><strong id="context-summary">Geen les geselecteerd</strong><span aria-hidden="true">→</span></button>
+          <button data-open="inspector"><span>Laatste respons</span><strong id="response-summary">Wacht op een bericht</strong><span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section id="panel-model" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">MODEL LAB</p><h1>Model en inferentie</h1><p>Kies een lokaal model en pas de generatie-instellingen aan.</p></div><button id="refresh-models" class="outline">Vernieuwen</button></div>
+        <form id="model-form" class="card form-grid">
+          <label>Provider<select name="provider"><option value="mock">Mock · vaste testreacties</option><option value="ollama">Ollama · lokaal model</option></select></label>
+          <label>Model<select name="model"></select></label>
+          <label>Temperatuur<input name="temperature" type="number" min="0" max="2" step="0.05" value="0.25" required></label>
+          <label>Contextvenster (tokens)<input name="context_window" type="number" min="2048" max="32768" value="4096" required></label>
+          <label>Maximum responstokens<input name="max_tokens" type="number" min="48" max="1024" value="256" required></label>
+          <label>Time-out (s)<input name="timeout_seconds" type="number" min="1" max="180" value="45" required></label>
+          <p id="model-info" class="wide muted" role="status"></p>
+        </form>
+        <div class="card content-card"><h2>Geladen modellen</h2><button id="refresh-runtime" class="outline">Meet modelgeheugen</button><pre id="runtime-data">Nog geen meting.</pre></div>
+      </section>
+
+      <section id="panel-personality" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">PERSONALITY LAB</p><h1>Persoonlijkheid</h1><p>Stem Buzz af en probeer dezelfde vraag onder verschillende instellingen.</p></div></div>
+        <form id="personality-form" class="card form-grid">
+          <label>Preset<select name="preset"><option value="balanced">Gebalanceerd</option><option value="calm">Rustig</option><option value="playful">Speels</option></select></label>
+          <label>Taal<select name="language"><option value="nl">Nederlands</option><option value="en">Engels</option></select></label>
+          <label>Gespreksmodus<select name="mode">
+            <option value="casual">Vrij gesprek</option><option value="educational">Uitleg</option><option value="coaching">Begeleiding</option><option value="debugging">Debuggen</option><option value="reflection">Reflectie</option>
+          </select></label>
+          <label class="wide">Systeemprompt (ontwikkelaar)<textarea name="developer_prompt" rows="6" maxlength="2000"></textarea></label>
+          <div class="wide"><button id="reset-personality" type="button" class="outline">Herstel standaard</button></div>
+        </form>
+        <div class="card content-card"><h2>Voorbeeldvragen</h2><div class="examples">
+          <button data-prompt="Kun jij vliegen?">Kun jij vliegen?</button><button data-prompt="Ben je moe?">Ben je moe?</button><button data-prompt="Hoe gaat het met je?">Hoe gaat het met je?</button>
+        </div></div>
+      </section>
+
+      <section id="panel-context" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">CONTEXT LAB</p><h1>Lescontext</h1><p>Simuleer de context die DCC Studio later aan Buzz doorgeeft.</p></div><button id="clear-context" class="outline">Wis velden</button></div>
+        <form id="context-form" class="card form-grid">
+          <label>Cursus<input name="course" value="Drone Coding Challenge" maxlength="100"></label>
+          <label>Level<input name="level" maxlength="60"></label>
+          <label>Les<input name="lesson" placeholder="03 · Your First Python Flight" maxlength="120"></label>
+          <label>Sectie<input name="section" maxlength="160"></label>
+          <label class="wide">Challenge<textarea name="challenge" rows="2" maxlength="500" placeholder="Bijvoorbeeld Crazy Pong"></textarea></label>
+          <label>Leerdoelen (één per regel)<textarea name="objectives" rows="3" maxlength="1768"></textarea></label>
+          <label>Eerdere hints (één per regel)<textarea name="previous_hints" rows="3" maxlength="1768"></textarea></label>
+          <label class="wide">Studentcode<textarea name="code" rows="7" maxlength="7000" spellcheck="false" class="code-entry"></textarea></label>
+          <label>Geselecteerde code<textarea name="selected_code" rows="3" maxlength="1800" spellcheck="false" class="code-entry"></textarea></label>
+          <label>Cursorregel<input name="cursor_line" type="number" min="1" max="100000"></label>
+          <label>Diagnostics<textarea name="diagnostics" rows="3" maxlength="1200"></textarea></label>
+          <label>Console-uitvoer<textarea name="console" rows="3" maxlength="2000"></textarea></label>
+          <label>Maximum hintniveau<select name="allowed_hint_level">
+            <option value="0">0 · Hulp aanbieden</option><option value="1" selected>1 · Sturende vraag</option><option value="2">2 · Kleine hint</option><option value="3">3 · Concept</option><option value="4">4 · Vergelijkbaar voorbeeld</option><option value="5">5 · Naar de docent</option>
+          </select></label>
+          <label>Gesimuleerde drone-status<input name="simulated_drone_status" maxlength="500" placeholder="Alleen-lezen simulatie"></label>
+          <label class="wide">Gesimuleerde checkpoints (één per regel)<textarea name="completed_checkpoints" maxlength="1768" rows="3"></textarea></label>
+        </form>
+      </section>
+
+      <section id="panel-knowledge" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">KNOWLEDGE LAB</p><h1>Cursuskennis</h1><p>Zoek door goedgekeurde passages en bekijk de herkomst.</p></div><button id="reload-knowledge" class="outline">Herlaad bronnen</button></div>
+        <form id="knowledge-form" class="card search-card">
+          <label>Zoekterm<input name="q" type="search" maxlength="300" placeholder="Python, sensoren, mapping…"></label>
+          <label>Les<input name="lesson" maxlength="120" placeholder="Bijvoorbeeld 04"></label>
+          <button class="primary" type="submit">Zoek</button>
+        </form>
+        <p id="knowledge-meta" class="muted" role="status"></p><div id="knowledge-list" class="stack"></div>
+        <div class="card content-card"><h2>Input bij de laatste aanvraag</h2><pre id="knowledge-input">Wacht op een bericht.</pre></div>
+      </section>
+
+      <section id="panel-memory" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">MEMORY LAB</p><h1>Geheugen</h1><p>Bekijk en wis de tijdelijke sessiegegevens.</p></div><button id="clear-memory" class="outline">Wis sessiegegevens</button></div>
+        <div class="card content-card"><label>Maximum aantal beurten<input id="memory-turns" type="number" min="0" max="20" value="8" required></label><p id="memory-size" class="muted"></p><pre id="memory-data"></pre></div>
+      </section>
+
+      <section id="panel-inspector" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">RESPONSE INSPECTOR</p><h1>Bekijk de respons</h1><p>Volg het pad van modeloutput naar reactie op het scherm.</p></div></div>
+        <div id="inspection-summary" class="card content-card muted">Stuur een bericht om een respons te bekijken.</div>
+        <div id="inspection-details" class="stack" hidden>
+          <details class="card content-card" open><summary>Gevalideerde respons en karakterkeuze</summary><pre id="parsed-output"></pre></details>
+          <details class="card content-card"><summary>Ruwe modelrespons</summary><pre id="raw-output"></pre></details>
+          <details class="card content-card"><summary>Volledige modelinput</summary><pre id="input-output"></pre></details>
+        </div>
+      </section>
+
+      <section id="panel-benchmark" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">BENCHMARK LAB</p><h1>Vergelijk modellen</h1><p>Draai dezelfde cases op verschillende modellen en beoordeel de antwoorden.</p></div><button id="export-benchmark" class="outline" disabled>Exporteer JSON</button></div>
+        <form id="benchmark-form" class="card form-grid">
+          <fieldset><legend>Modellen</legend><div id="benchmark-models"></div></fieldset>
+          <fieldset><legend>Evaluatiecases</legend><div id="benchmark-cases"></div></fieldset>
+          <div class="wide actions"><button type="submit" class="primary">Start benchmark</button><button type="button" id="stop-benchmark" class="outline" hidden>Stop</button><span id="benchmark-status" role="status"></span></div>
+        </form>
+        <div id="benchmark-results" class="stack"></div>
+      </section>
+
+      <section id="panel-events" class="panel" hidden>
+        <div class="heading"><div><p class="kicker">EVENT CONSOLE</p><h1>Gebeurtenissen</h1><p>Volg de lokale aanvraag, coaching en gebeurtenissen van Buzz.</p></div><button id="clear-events" class="outline">Wis console</button></div>
+        <div class="card content-card"><ol id="event-log" class="event-log" aria-label="Gebeurtenissenlog"></ol></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
