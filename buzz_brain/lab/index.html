@@ -87,9 +87,12 @@
           <label>Provider<select name="provider"><option value="mock">Mock · vaste testreacties</option><option value="ollama">Ollama · lokaal model</option></select></label>
           <label>Model<select name="model"></select></label>
           <label>Temperatuur<input name="temperature" type="number" min="0" max="2" step="0.05" value="0.25" required></label>
-          <label>Contextvenster (tokens)<input name="context_window" type="number" min="2048" max="32768" value="4096" required></label>
-          <label>Maximum responstokens<input name="max_tokens" type="number" min="48" max="1024" value="256" required></label>
-          <label>Time-out (s)<input name="timeout_seconds" type="number" min="1" max="180" value="45" required></label>
+          <label>Contextvenster (tokens)<input name="context_window" type="number" min="2048" max="32768" value="2048" required></label>
+          <label>Maximum uitvoertokens<input name="max_tokens" type="number" min="48" max="682" value="160" required></label>
+          <label>Time-out (s)<input name="timeout_seconds" type="number" min="1" max="180" value="120" required></label>
+          <label>CPU-threads (0 = automatisch)<input name="cpu_threads" type="number" min="0" max="64" value="4" required></label>
+          <label>GPU-versnelling<select name="gpu_acceleration"><option value="off">Uit (alleen CPU)</option><option value="auto">Automatisch via Ollama</option></select></label>
+          <label class="check-label"><input name="thinking" type="checkbox"> Thinking indien ondersteund</label>
           <p id="model-info" class="wide muted" role="status"></p>
         </form>
         <div class="card content-card"><h2>Geladen modellen</h2><button id="refresh-runtime" class="outline">Meet modelgeheugen</button><pre id="runtime-data">Nog geen meting.</pre></div>
@@ -161,12 +164,23 @@
       </section>
 
       <section id="panel-benchmark" class="panel" hidden>
-        <div class="heading"><div><p class="kicker">BENCHMARK LAB</p><h1>Vergelijk modellen</h1><p>Draai dezelfde cases op verschillende modellen en beoordeel de antwoorden.</p></div><button id="export-benchmark" class="outline" disabled>Exporteer JSON</button></div>
+        <div class="heading"><div><h1>Low Resource / CPU-benchmark</h1><p>Vergelijk lokale modellen voor de cursuslaptop en beoordeel hun antwoorden.</p></div><button id="export-benchmark" class="outline" disabled>Exporteer JSON</button></div>
         <form id="benchmark-form" class="card form-grid">
           <fieldset><legend>Modellen</legend><div id="benchmark-models"></div></fieldset>
           <fieldset><legend>Evaluatiecases</legend><div id="benchmark-cases"></div></fieldset>
-          <div class="wide actions"><button type="submit" class="primary">Start benchmark</button><button type="button" id="stop-benchmark" class="outline" hidden>Stop</button><span id="benchmark-status" role="status"></span></div>
+          <fieldset class="wide form-grid benchmark-settings"><legend>Inferentie-instellingen</legend>
+            <label>GPU-versnelling<select name="gpu_acceleration"><option value="off">Uit (alleen CPU)</option><option value="auto">Automatisch via Ollama</option></select></label>
+            <label>CPU-threads (0 = automatisch)<input name="cpu_threads" type="number" min="0" max="64" value="4" required></label>
+            <label>Contextvenster (tokens)<input name="context_window" type="number" min="2048" max="32768" value="2048" required></label>
+            <label>Maximum uitvoertokens<input name="max_tokens" type="number" min="48" max="682" value="160" required></label>
+            <label>Temperatuur<input name="temperature" type="number" min="0" max="2" step="0.05" value="0.25" required></label>
+            <label>Time-out (s)<input name="timeout_seconds" type="number" min="1" max="180" value="120" required></label>
+            <label class="check-label"><input name="thinking" type="checkbox"> Thinking indien ondersteund</label>
+          </fieldset>
+          <p class="wide muted">Het Lab draait de eerste geselecteerde case koud en daarna warm. Het ontlaadt het geselecteerde model vóór de koude meting en na de laatste case. Linux meet CPU en RAM voor het hele systeem.</p>
+          <div class="wide actions benchmark-actions"><button type="submit" class="primary">Start benchmark</button><button type="button" id="stop-benchmark" class="outline" hidden>Stop</button><button type="button" id="refresh-benchmark-models" class="outline">Vernieuw modellen</button><span id="benchmark-status" role="status"></span></div>
         </form>
+        <div id="benchmark-summary" class="card content-card benchmark-summary" hidden></div>
         <div id="benchmark-results" class="stack"></div>
       </section>
 

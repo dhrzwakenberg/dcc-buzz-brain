@@ -179,13 +179,50 @@ try {
   await check('benchmark cases run and enable export', async () => {
     await click('[data-panel=benchmark]');
     await waitUI(`document.querySelectorAll('#benchmark-cases input').length === 6`, 'Benchmark cases did not load.');
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('#benchmark-models input')].slice(0, 6).map(node => node.value)`), [
+      'ollama|qwen3.5:0.8b', 'ollama|qwen3:1.7b', 'ollama|qwen3.5:2b',
+      'ollama|llama3.2:3b', 'ollama|qwen3:4b', 'ollama|qwen3.5:4b',
+    ]);
+    assert.deepEqual(await evaluate(`(() => {
+      const fields = document.querySelector('#benchmark-form').elements;
+      return [fields.gpu_acceleration.value, fields.cpu_threads.valueAsNumber,
+        fields.context_window.valueAsNumber, fields.max_tokens.valueAsNumber, fields.thinking.checked];
+    })()`), ['off', 4, 2048, 160, false]);
     await evaluate(`(() => {
       for (const input of document.querySelectorAll('#benchmark-models input')) input.checked = input.value.startsWith('mock|');
       for (const input of document.querySelectorAll('#benchmark-cases input')) input.checked = input.value === 'identity';
+      document.querySelector('#benchmark-form').elements.cpu_threads.value = 8;
       document.querySelector('#benchmark-form').requestSubmit();
     })()`);
     await waitUI(`!document.querySelector('#export-benchmark').disabled`, 'Benchmark did not finish.');
     assert(await evaluate(`document.querySelector('#benchmark-results').textContent.includes('Schema geldig')`));
+    assert(await evaluate(`document.querySelector('#benchmark-summary').textContent.includes('100% (1/1')`));
+    await evaluate(`(() => {
+      const score = document.querySelector('#benchmark-results select');
+      score.value = '4';
+      score.dispatchEvent(new Event('change'));
+    })()`);
+    assert(await evaluate(`document.querySelector('#benchmark-summary').textContent.includes('4.0 / 5 (1/2)')`));
+    const exported = await evaluate(`(async () => {
+      const originalCreate = URL.createObjectURL;
+      const originalClick = HTMLAnchorElement.prototype.click;
+      let contents;
+      URL.createObjectURL = blob => {
+        contents = blob.text();
+        return originalCreate.call(URL, blob);
+      };
+      HTMLAnchorElement.prototype.click = () => {};
+      try {
+        document.querySelector('#export-benchmark').click();
+        return JSON.parse(await contents);
+      } finally {
+        URL.createObjectURL = originalCreate;
+        HTMLAnchorElement.prototype.click = originalClick;
+      }
+    })()`);
+    assert.equal(exported.settings.cpu_threads, 8);
+    assert.equal(exported.summary[0].schema_success_rate, 1);
+    assert.equal(exported.results[0].scores.dutch, 4);
   });
   assert.deepEqual(problems, []);
   console.log(`${passed} browser checks passed.`);

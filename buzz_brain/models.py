@@ -46,6 +46,12 @@ def integer(value, low, high, label):
     return value
 
 
+def boolean(value, label):
+    if type(value) is not bool:
+        raise ValueError(f"{label} must be a boolean.")
+    return value
+
+
 def number(value, low, high, label):
     if type(value) not in (int, float) or not low <= value <= high or not isfinite(value):
         raise ValueError(f"{label} must be between {low} and {high}.")
@@ -105,24 +111,31 @@ class ModelSettings:
     provider: str = "mock"
     model: str = "buzz-mock"
     temperature: float = 0.25
-    context_window: int = 4096
-    max_tokens: int = 256
-    timeout_seconds: int = 45
+    context_window: int = 2048
+    max_tokens: int = 160
+    timeout_seconds: int = 120
+    cpu_threads: int = 4
+    gpu_acceleration: bool = False
+    thinking: bool = False
 
     @classmethod
     def parse(cls, value):
         data = object_data(value, cls.__dataclass_fields__)
+        defaults = cls()
         provider = choice(data.get("provider", "mock"), ("mock", "ollama"), "provider")
         model = string(data.get("model", "buzz-mock" if provider == "mock" else ""), 180, "Model")
         if not model:
             raise ValueError("Select an installed model.")
-        window = integer(data.get("context_window", 4096), 2048, 32768, "context window")
+        window = integer(data.get("context_window", defaults.context_window), 2048, 32768, "context window")
         return cls(
-            provider, model,
-            number(data.get("temperature", 0.25), 0, 2, "temperature"),
-            window,
-            integer(data.get("max_tokens", 256), 48, min(window // 3, 1024), "response tokens"),
-            integer(data.get("timeout_seconds", 45), 1, 180, "timeout"),
+            provider=provider, model=model,
+            temperature=number(data.get("temperature", defaults.temperature), 0, 2, "temperature"),
+            context_window=window,
+            max_tokens=integer(data.get("max_tokens", defaults.max_tokens), 48, min(window // 3, 1024), "response tokens"),
+            timeout_seconds=integer(data.get("timeout_seconds", defaults.timeout_seconds), 1, 180, "timeout"),
+            cpu_threads=integer(data.get("cpu_threads", defaults.cpu_threads), 0, 64, "CPU threads"),
+            gpu_acceleration=boolean(data.get("gpu_acceleration", defaults.gpu_acceleration), "GPU acceleration"),
+            thinking=boolean(data.get("thinking", defaults.thinking), "Thinking"),
         )
 
 
@@ -196,6 +209,27 @@ class ModelReply:
             choice(data["gesture"], GESTURES, "gesture"),
             choice(data["attention"], TARGETS, "attention target"),
         )
+
+
+class ReplyText:
+    """Ollama wire format. The host supplies the character metadata."""
+
+    @staticmethod
+    def schema():
+        return {
+            "type": "object",
+            "properties": {"message": {"type": "string", "minLength": 1, "maxLength": 520}},
+            "required": ["message"],
+            "additionalProperties": False,
+        }
+
+    @staticmethod
+    def parse(value):
+        data = object_data(value, ("message",))
+        message = string(data.get("message", ""), 520, "Response")
+        if not message:
+            raise ValueError("Model response is empty.")
+        return message
 
 
 @dataclass(frozen=True)

@@ -128,6 +128,14 @@ buzz-assistant { display: block; width: min(76%, 260px); --buzz-focus: #8be3c6; 
 .event-log time { color: var(--muted); margin-right: 10px; }
 .benchmark-score { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 12px; }
 .benchmark-score label { font-size: 12px; }
+.benchmark-settings { border-color: var(--line); padding: 12px; }
+.benchmark-settings label { display: grid; font-weight: 600; margin: 0; }
+.form-grid .check-label { display: flex; align-items: center; }
+.benchmark-actions { flex-wrap: wrap; }
+.benchmark-summary { overflow-x: auto; }
+.benchmark-summary table { border-collapse: collapse; width: 100%; margin: 10px 0; text-align: left; }
+.benchmark-summary th, .benchmark-summary td { border-bottom: 1px solid var(--line); padding: 8px; }
+.benchmark-summary td { white-space: nowrap; }
 @media (max-width: 1020px) {
   .workspace { grid-template-columns: 177px minmax(0, 1fr); }
   main { padding-inline: 20px; }

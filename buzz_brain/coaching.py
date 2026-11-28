@@ -75,3 +75,17 @@ def authored_reply(request, coaching):
                 if english else "Naar welke regel wijst de traceback? Welke namen hebben vóór die regel al een waarde gekregen?")
     attention = "console" if request.mode == "debugging" and level in (1, 2) else "none"
     return ModelReply(text, "curious", 0.5, "tilt" if level == 1 else "none", attention)
+
+
+def model_reply(request, message):
+    if request.mode == "debugging":
+        target = "console" if request.context.diagnostics or request.context.console else "code_editor"
+        if target == "code_editor" and not (request.context.code or request.context.selected_code):
+            target = "none"
+        return ModelReply(message, "curious", 0.5, "tilt", target)
+    if request.mode == "educational":
+        target = "lesson" if request.context.lesson else "none"
+        return ModelReply(message, "curious", 0.5, "tilt", target)
+    return ModelReply(message, "amused", 0.55, "nod") if request.preset == "playful" else ModelReply(
+        message, "friendly", 0.35 if request.preset == "calm" else 0.5, "nod",
+    )

@@ -18,17 +18,21 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def build_messages(request, coaching, history, candidates):
+def build_messages(request, coaching, history, candidates, *, text_only=False, schema=None):
     persona = canonical_prompt()
     policy = (PROMPTS / "coaching.md").read_text(encoding="utf-8").strip()
     mode = (PROMPTS / "modes" / f"{request.mode}.md").read_text(encoding="utf-8").strip()
-    rules = f"{policy}\n\n{mode}"
-    rules += f"\n\nPreset: {request.preset}. Reply in {'Dutch' if request.language == 'nl' else 'English'}."
+    language = "Dutch" if request.language == "nl" else "English"
+    format_rule = ('Return only JSON: {"message":"your reply"}.' if text_only
+                   else "Return only JSON with message, emotion, intensity, gesture and attention.")
+    rules = f"{policy}\n{mode}\nUse {language}. Tone: {request.preset}. {format_rule}"
     system = f"{persona}\n\n{rules}"
-    schema_cost = len(compact(ModelReply.schema()).encode())
+    schema_cost = len(compact(schema if schema is not None else ModelReply.schema()).encode())
     budget = (request.settings.context_window - request.settings.max_tokens) * 2 - schema_cost - 180
     # Keep the learner's actual question before optional diagnostic and lesson details.
-    payload = {"question": "", "language": request.language, "coaching": coaching}
+    payload = {"question": ""} if text_only else {"question": "", "language": request.language, "coaching": coaching}
+    if text_only and coaching is not None:
+        payload["coaching"] = coaching
     available = max(0, budget - len(system.encode()) - len(compact(payload).encode()) - 8)
     question = request.message[:available]
     while len(compact(question).encode()) - 2 > available:
@@ -49,12 +53,15 @@ def build_messages(request, coaching, history, candidates):
         return True
 
     context = asdict(request.context)
-    add("active_lesson", {key: context[key] for key in ("course", "level", "lesson", "section", "challenge")})
+    lesson_keys = ("course", "level", "lesson", "section", "challenge")
+    add("active_lesson", {key: context[key] for key in lesson_keys if not text_only or (key != "course" and context[key])})
     add("objectives", context["objectives"])
     add("diagnostics", context["diagnostics"])
     add("selected_code", context["selected_code"])
     add("cursor_line", context["cursor_line"])
     if request.mode == "debugging":
+        if text_only and not add("student_code", context["code"][:3500]):
+            add("student_code", context["code"][:1400])
         add("console", context["console"])
     add("completed_checkpoints_host_supplied", context["completed_checkpoints"])
     add("previous_hints", context["previous_hints"])
@@ -76,7 +83,8 @@ def build_messages(request, coaching, history, candidates):
 
     if request.mode != "debugging":
         add("console", context["console"])
-    add("student_code", context["code"][:3500])
+    if "student_code" not in payload:
+        add("student_code", context["code"][:3500])
     add("read_only_drone_status", context["drone_status"])
     add("simulated_drone_status", context["simulated_drone_status"])
     return [{"role": "system", "content": system}, {"role": "user", "content": compact(payload)}], used

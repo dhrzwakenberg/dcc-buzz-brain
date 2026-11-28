@@ -16,6 +16,7 @@ from .context import canonical_prompt
 from .knowledge import KnowledgeIndex, approved_sources
 from .models import ConversationRequest, object_data
 from .providers import Cancelled, MockProvider, OllamaProvider, ProviderError
+from .resources import host_info
 
 
 PACKAGE = Path(__file__).resolve().parent
@@ -128,6 +129,13 @@ class LabHandler(BaseHTTPRequestHandler):
                 self._json({"loaded_models": self.brain.providers["ollama"].loaded_models()})
             except (TimeoutError, ProviderError):
                 self._json({"loaded_models": None})
+        elif route == "/api/benchmark/environment":
+            ollama = self.brain.providers["ollama"]
+            try:
+                version = ollama.version()
+            except (TimeoutError, ProviderError):
+                version = None
+            self._json({"lab_host": host_info(), "ollama_version": version, "ollama_loopback": ollama.local})
         elif session and not session[2]:
             try:
                 self._json(self.brain.sessions.inspect(session[1]))
@@ -186,7 +194,7 @@ class LabHandler(BaseHTTPRequestHandler):
             self._json({"error": "Route niet gevonden."}, HTTPStatus.NOT_FOUND)
             return
 
-        object_data(data, ("id", "request") if action == "messages" else ("id",))
+        object_data(data, ("id", "request", "benchmark_phase") if action == "messages" else ("id",))
         request_id = data.get("id", "")
         if not isinstance(request_id, str) or not IDENTIFIER.fullmatch(request_id):
             raise ValueError("Expected a 32-character request ID.")
@@ -194,7 +202,8 @@ class LabHandler(BaseHTTPRequestHandler):
             self._json({"cancelled": self.brain.cancel(session_id, request_id)})
         else:
             request = ConversationRequest.parse(data.get("request"), allow_developer=True)
-            result = self.brain.respond(session_id, request, request_id=request_id, include_diagnostics=True)
+            result = self.brain.respond(session_id, request, request_id=request_id, include_diagnostics=True,
+                                        benchmark_phase=data.get("benchmark_phase"))
             self._json(result.to_dict())
 
 

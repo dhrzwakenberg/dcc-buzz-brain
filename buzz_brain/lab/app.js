@@ -1,5 +1,5 @@
 import { BUZZ_EVENTS, CharacterBridge } from './character-bridge.js';
-import { api, element, pretty, requestId } from './client.js';
+import { api, element, inferenceSettings, limitOutputTokens, preferredLocalModel, pretty, requestId } from './client.js';
 import { BenchmarkLab } from './benchmark.js';
 
 const $ = id => document.getElementById(id);
@@ -36,7 +36,9 @@ let chosenOllama = '';
 let canonicalPrompt = '';
 let lastResult = null;
 let knowledgeRequest = 0;
-const benchmark = new BenchmarkLab($, modelSettings, () => health);
+const benchmark = new BenchmarkLab($, () => health, () => {
+  if (active) stopChat('Benchmark gestart');
+});
 
 function log(source, detail) {
   const event = element('li', '');
@@ -85,15 +87,14 @@ setTheme(localStorage.getItem('buzz-lab-theme') ||
 function modelSettings() {
   return {
     provider: modelForm.provider.value, model: modelForm.model.value,
-    temperature: modelForm.temperature.valueAsNumber, context_window: modelForm.context_window.valueAsNumber,
-    max_tokens: modelForm.max_tokens.valueAsNumber, timeout_seconds: modelForm.timeout_seconds.valueAsNumber,
+    ...inferenceSettings(forms.model),
   };
 }
 
 function updateModelList() {
   const provider = modelForm.provider.value;
   const models = health[provider].models;
-  const selected = provider === 'ollama' ? chosenOllama : 'buzz-mock';
+  const selected = provider === 'ollama' ? chosenOllama || preferredLocalModel(models) : 'buzz-mock';
   modelForm.model.replaceChildren(...models.map(model => new Option(model.name, model.name)));
   if (models.some(model => model.name === selected)) modelForm.model.value = selected;
   const status = health.ollama;
@@ -112,9 +113,10 @@ async function refreshModels(preferOllama = false) {
     $('provider-status').dataset.available = String(status.available);
     $('provider-status').lastChild.textContent = status.available
       ? ` Ollama · ${status.models.length} lokaal` : ' Ollama offline';
-    if (preferOllama && status.models.length && !active) {
+    const preferred = preferredLocalModel(status.models);
+    if (preferOllama && preferred && !active) {
       modelForm.provider.value = 'ollama';
-      chosenOllama = status.models.find(model => model.name === 'qwen3:4b')?.name || status.models[0].name;
+      chosenOllama = preferred;
     }
     updateModelList();
     benchmark.refreshModels();
@@ -163,7 +165,8 @@ function inspect(result, decision) {
   lastResult = result;
   const details = result.diagnostics;
   const validation = details.schema_valid === true ? 'Schema geldig'
-    : details.schema_valid === false ? 'Schema ongeldig' : 'Geen modelrespons';
+    : details.schema_valid === false ? 'Schema ongeldig'
+      : details.model_requested ? 'Geen modelrespons' : 'Vaste reactie';
   const latency = `${details.latency_ms} ms`;
   const summary = [validation, latency, result.fallback ? `fallback: ${result.fallback}` : null,
     details.authored_coaching ? 'vaste coaching' : null].filter(Boolean).join(' · ');
@@ -198,6 +201,10 @@ function stopChat(status = 'Gestopt') {
 
 async function sendChat(message) {
   if (resetting) return;
+  if (benchmark.active) {
+    $('chat-status').textContent = 'Wacht tot de benchmark klaar is.';
+    return;
+  }
   if (![forms.model, forms.context, forms.personality].every(form => form.checkValidity()) ||
       !$('memory-turns').checkValidity()) {
     $('chat-status').textContent = 'Controleer modelinstellingen, context en geheugenlimiet.';
@@ -228,7 +235,7 @@ async function sendChat(message) {
     appendTurn('buzz', result.reply.message);
     const decision = bridge.speak(ticket, result);
     inspect(result, decision);
-    log('Validator', result.fallback || 'Schema geldig');
+    log('Validator', result.fallback || (result.diagnostics.model_requested ? 'Schema geldig' : 'Vaste reactie'));
     if (result.coaching) log('Coaching', `${result.coaching.type} · niveau ${result.coaching.hint_level}`);
     log('Context', `${result.knowledge_references.length} passages · ${result.diagnostics.input_bytes} bytes`);
     log('Geheugen', `Beurt verwerkt · limiet ${request.memory_turns}`);
@@ -357,6 +364,9 @@ $('new-session').addEventListener('click', () => void resetSession());
 $('clear-memory').addEventListener('click', () => void resetSession(true));
 $('clear-events').addEventListener('click', () => $('event-log').replaceChildren());
 $('refresh-models').addEventListener('click', () => void refreshModels());
+$('refresh-benchmark-models').addEventListener('click', () => void refreshModels());
+modelForm.context_window.addEventListener('input', () => limitOutputTokens(forms.model));
+limitOutputTokens(forms.model);
 $('refresh-runtime').addEventListener('click', async () => {
   try {
     const result = await api('/api/runtime');
