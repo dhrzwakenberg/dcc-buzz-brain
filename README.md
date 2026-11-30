@@ -1,6 +1,21 @@
-# Buzz Brain Lab
+# DCC Buzz Brain
 
-Buzz Brain is de lokale gesprekslaag voor de Drone Coding Challenge. Het Lab combineert de bestaande geanimeerde Buzz met een lokaal Ollama-model of een vaste mockprovider. Je kunt Nederlands met Buzz praten, een lescontext simuleren en inspecteren wat het model kreeg en hoe zijn antwoord naar de bestaande Buzz-animaties werd vertaald.
+De lokale gespreks- en coachingslaag van Drone Coding Challenge. In Buzz Brain Lab praat je in het Nederlands met Buzz, simuleer je lescontext en bekijk je hoe een reactie naar de animaties van het Buzz-karakter wordt vertaald.
+
+## Binnen Drone Coding Challenge
+
+Drone Coding Challenge (DCC) leert beginners programmeren met de Bitcraze Crazyflie. Buzz is de leerassistent.
+
+| Onderdeel | Verantwoordelijkheid |
+| --- | --- |
+| [DCC Course](https://github.com/dhrzwakenberg/drone-coding-challenge) | Nederlandstalige lessen, opdrachten, voorbeelden, illustraties en docentmateriaal. |
+| [DCC Studio](https://github.com/dhrzwakenberg/dcc-studio) | Lokale leer- en programmeeromgeving met simulator, Python-editor en dronebesturing. |
+| [DCC Buzz](https://github.com/dhrzwakenberg/dcc-buzz) | Buzz als browsercomponent, met animaties, expressies en Buzz Playground. |
+| **DCC Buzz Brain** | Lokale gespreks- en coachingslaag, cursuscontext en Buzz Brain Lab. |
+
+Zie de [gedeelde DCC-standaarden](https://github.com/dhrzwakenberg/drone-coding-challenge/blob/main/instructor/DCC-STANDARDS.md) voor terminologie, stijl en ontwikkelafspraken.
+
+Buzz Brain Lab draait zelfstandig met een vaste testprovider of met lokaal Ollama. Het Lab gebruikt een vastgezette versie van DCC Buzz en kan goedgekeurde passages uit DCC Course importeren. De koppeling in DCC Studio en de beproeving van het model op de cursuslaptops staan nog open.
 
 ## Starten
 
@@ -58,10 +73,10 @@ De eerste-tokenlatentie loopt vanaf de Ollama-chatrequest tot het eerste thinkin
 Maak lokaal een snapshot vanuit een checkout van de cursusrepo die de gepinde cursuscommit bevat.
 
 ```sh
-python -m buzz_brain.import_course "/pad/naar/drone-coding-challenge"
+python -m buzz_brain.import_course "/pad/naar/dcc-course"
 ```
 
-Voor deze Windows-werkmap is het cursuspad `../../Drone Coding Challenge`. De import schrijft alleen de goedgekeurde passages naar `config/knowledge.json`. Herlaad daarna de bronnen in **Cursuskennis**. Les, sectie en zoektermen sturen de selectie. De bronverwijzingen bevatten pad, sectie-ID en commit. Zie [Architectuur](docs/architecture.md) voor het bijwerken van de pins.
+Gebruik het pad naar je lokale cursuscheckout. Op GitHub heet de cursusrepo `drone-coding-challenge`. De import schrijft alleen de goedgekeurde passages naar `config/knowledge.json`. Herlaad daarna de bronnen in **Cursuskennis**. Les, sectie en zoektermen sturen de selectie. De bronverwijzingen bevatten pad, sectie-ID en commit. Zie [Architectuur](docs/architecture.md) voor het bijwerken van de pins.
 
 ## Ontwikkelen en integreren
 
@@ -70,6 +85,7 @@ Voor deze Windows-werkmap is het cursuspad `../../Drone Coding Challenge`. De im
 - [Testresultaten en open validatie](docs/verification.md)
 - [Ontwikkelroadmap](docs/roadmap.md)
 - [Ontwikkelinstructies](AGENTS.md)
+- [Changelog](CHANGELOG.md)
 
 ```sh
 python -m pip install -e ".[test]"

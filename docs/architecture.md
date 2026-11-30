@@ -2,12 +2,12 @@
 
 | Component | Responsibility |
 | --- | --- |
-| Drone Coding Challenge | Official course, lesson objectives and materials |
-| Buzz Character | Rendering, motion, face, speech, autonomy and optional audio |
-| Buzz Brain | Provider, prompt, retrieval, response validation, policy and temporary memory |
-| DCC Studio | Editor, Learning Engine, authoritative progress, drone services and safety |
+| [DCC Course](https://github.com/dhrzwakenberg/drone-coding-challenge) | Official course, lesson objectives and materials |
+| [DCC Buzz](https://github.com/dhrzwakenberg/dcc-buzz) | Rendering, motion, face, speech, autonomy and optional audio |
+| DCC Buzz Brain | Provider, prompt, retrieval, response validation, policy and temporary memory |
+| [DCC Studio](https://github.com/dhrzwakenberg/dcc-studio) | Editor, Learning Engine, authoritative progress, drone services and safety |
 
-For model-backed replies, `Brain.respond()` selects approved knowledge, constructs the context and validates the provider's JSON. Buzz Brain returns the public reply, host-owned coaching metadata and references to course excerpts actually sent. The Lab's Character Bridge maps validated signals to the pinned component's public API. Studio can embed the Python package and own its own bridge or view.
+For model-backed replies, `Brain.respond()` selects approved knowledge, constructs the context and validates the provider's JSON. Buzz Brain returns the public reply, host-owned coaching metadata and references to course excerpts actually sent. The Lab's Character Bridge maps validated signals to the pinned component's public API. A future Studio integration can embed the Python package with a Studio-owned bridge or view. The current Lab is a standalone host.
 
 ## Decisions
 
@@ -34,4 +34,4 @@ The tested character commit is `1d77b64609aaa75440bfe46d16e9383ea7a2fd68`. In a 
 
 ## Optional audio
 
-The Lab's visual speech uses `speak()`, including its own typing and mouth timeline. DCC Studio can supply the Buzz Character audio adapter to synchronize future local text-to-speech. The adapter and the host can use the existing abort signal when speech is replaced, quiet mode starts or the component is hidden. The Lab starts with audio disabled.
+The Lab's visual speech uses `speak()`, including its own typing and mouth timeline. DCC Studio can supply the DCC Buzz audio adapter to synchronize future local text-to-speech. The adapter and the host can use the existing abort signal when speech is replaced, quiet mode starts or the component is hidden. The Lab starts with audio disabled.

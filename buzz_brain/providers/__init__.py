@@ -1,4 +1,4 @@
-"""Inference providers for Buzz Brain."""
+"""Inference providers for DCC Buzz Brain."""
 
 from .base import Cancellation, Cancelled, Generation, Provider, ProviderError
 from .mock import MockProvider

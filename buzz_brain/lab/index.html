@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Lokaal ontwikkellab voor Buzz, de Drone Coding Challenge-assistent.">
-  <title>Buzz Brain Lab</title>
+  <title>Buzz Brain Lab · Drone Coding Challenge</title>
   <link rel="stylesheet" href="/lab/styles.css">
   <script type="module" src="/lab/app.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>Buzz Brain Lab<small>DRONE CODING CHALLENGE</small></span></a>
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>Buzz Brain Lab<small>Drone Coding Challenge</small></span></a>
     <div class="top-actions">
       <span id="provider-status" class="status" role="status"><i></i> Ollama controleren</span>
       <button class="outline" id="theme" type="button" aria-pressed="false">Donker thema</button>
@@ -40,8 +40,8 @@
         </div>
 
         <div class="conversation-grid">
-          <section class="card character-card" aria-label="Buzz karakter">
-            <div class="card-bar"><span>BUZZ / LIVE</span><button id="quiet" class="text-button" type="button" aria-pressed="false">Stille modus</button></div>
+          <section class="card character-card" aria-label="Buzz, de leerassistent">
+            <div class="card-bar"><span>Buzz</span><button id="quiet" class="text-button" type="button" aria-pressed="false">Stille modus</button></div>
             <div id="stage" class="stage">
               <div class="stage-rings" aria-hidden="true"></div>
               <buzz-assistant id="buzz"></buzz-assistant>
